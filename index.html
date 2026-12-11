@@ -244,7 +244,7 @@
           <option value="FOLLOWER_OF_CREATOR">Followers</option>
           <option value="SELF_ONLY">Only me (Private)</option>
         </select>
-        <div class="hint" id="creatorInfoHint">Populated from TikTok Creator Info query once connected.</div>
+        <div class="hint" id="creatorInfoHint">Populated from TikTok Creator Info query once connected. (Sandbox / unaudited apps require <code>SELF_ONLY</code>.)</div>
       </div>
       <div>
         <label>Allow users to</label>
@@ -486,7 +486,8 @@
         });
         const data = await res.json();
         if (!res.ok || data.error) {
-          log(`Publish error: ${data.error || JSON.stringify(data)}`);
+          const errText = typeof data.error === "string" ? data.error : JSON.stringify(data.error || data);
+          log(`Publish error: ${errText}`);
         } else {
           log(`SUCCESS -> publish_id=${data.publish_id} | status=${data.status}`);
         }
