@@ -8,7 +8,7 @@
     body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1.25rem; color: #2b2420; background: #fbf8f3; }
     .card { background: #fff; border: 1px solid #e6ddd2; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
     code { display: block; word-break: break-all; background: #f4efe8; padding: 0.9rem; border-radius: 8px; margin: 1rem 0; font-size: 0.95rem; }
-    button { background: #a85032; color: #fff; border: 0; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button { background: #a85032; color: #fff; border: 0; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 0.5rem; }
   </style>
 </head>
 <body>
@@ -17,21 +17,38 @@
     <p id="status">Copy the code below and paste it into your PowerShell window:</p>
     <code id="codeBox">Waiting for code...</code>
     <button id="copyBtn" type="button">Copy Code</button>
+    <button id="returnBtn" type="button" style="display:none; background:#256c3b;">Return to Clara Joy Scheduler</button>
   </div>
   <script>
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
+    const state = params.get("state") || "";
     const err = params.get("error_description") || params.get("error");
     const box = document.getElementById("codeBox");
     const status = document.getElementById("status");
+    const returnBtn = document.getElementById("returnBtn");
+
     if (err) {
       status.textContent = "TikTok returned an error:";
       box.textContent = err;
+      if (state.startsWith("web_demo_")) {
+        window.location.replace(`./index.html?error=${encodeURIComponent(err)}`);
+      }
     } else if (code) {
       box.textContent = code;
+      if (state.startsWith("web_demo_")) {
+        status.textContent = "Authorization received! Returning to Clara Joy Scheduler...";
+        window.location.replace(`./index.html?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`);
+      } else {
+        returnBtn.style.display = "inline-block";
+        returnBtn.addEventListener("click", () => {
+          window.location.href = `./index.html?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`;
+        });
+      }
     } else {
       box.textContent = "No ?code= parameter found in URL.";
     }
+
     document.getElementById("copyBtn").addEventListener("click", () => {
       navigator.clipboard.writeText(box.textContent);
       document.getElementById("copyBtn").textContent = "Copied!";

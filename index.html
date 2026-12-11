@@ -5,22 +5,501 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Clara Joy Scheduler — Cooking with Clara Joy</title>
   <style>
-    body { font-family: Georgia, "Times New Roman", serif; max-width: 720px; margin: 3rem auto; padding: 0 1.25rem; color: #2b2420; background: #fbf8f3; line-height: 1.65; }
-    .card { background: #fff; border: 1px solid #e6ddd2; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
-    h1 { margin-top: 0; color: #8c3f26; font-size: 1.8rem; }
-    a { color: #8c3f26; }
-    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #ece3d8; font-family: system-ui, sans-serif; font-size: 0.9rem; }
+    :root {
+      --bg: #fbf8f3;
+      --card: #ffffff;
+      --border: #e6ddd2;
+      --accent: #8c3f26;
+      --accent-hover: #73321d;
+      --text: #2b2420;
+      --muted: #6e625a;
+      --soft: #f4efe8;
+      --ok: #256c3b;
+      --warn: #8a5a00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 820px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.75rem;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0.2rem 0 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #999; }
+    .dot.ok { background: var(--ok); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d7ccc0;
+      border-radius: 8px;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.9rem; }
+    .field { margin-bottom: 0.9rem; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #ebe3d8; }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: var(--soft);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-top: 0.9rem;
+    }
+    .profile img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #ddd; }
+    .slides-preview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .slides-preview img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 0.35rem; }
+    .check-item { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 500; font-size: 0.9rem; cursor: pointer; }
+    .disclosure-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0;
+    }
+    .log {
+      background: #211c19;
+      color: #f4efe8;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      min-height: 76px;
+      margin-top: 0.9rem;
+    }
+    footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    a { color: var(--accent); }
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+      .slides-preview { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Clara Joy Scheduler</h1>
-    <p><strong>Clara Joy Scheduler</strong> is an internal content scheduling and publishing utility for <em>Cooking with Clara Joy</em>.</p>
-    <p>It prepares approved culinary photo carousels and short-form recipe videos and uploads them on schedule to the Cooking with Clara Joy TikTok account via the official TikTok Content Posting API.</p>
-    <footer>
-      <a href="./terms.html">Terms of Service</a> &middot;
-      <a href="./privacy.html">Privacy Policy</a>
-    </footer>
+  <div class="header">
+    <div>
+      <h1>Clara Joy Scheduler</h1>
+      <p class="subtitle">Cooking with Clara Joy — TikTok Content Publishing Portal</p>
+    </div>
+    <div class="badge" id="bridgeBadge">
+      <span class="dot" id="bridgeDot"></span>
+      <span id="bridgeText">Local Helper: Checking...</span>
+    </div>
   </div>
+
+  <!-- 1. Login Kit -->
+  <div class="card">
+    <h2>1. Connect TikTok Account (Login Kit)</h2>
+    <div class="row">
+      <div>
+        <label for="clientKey">TikTok App Client Key</label>
+        <input id="clientKey" type="text" placeholder="Enter Sandbox or Production Client Key" />
+        <div class="hint">Redirect URI: <code>https://ericmarsden-prog.github.io/clara-joy-tiktok-media/callback.html</code></div>
+      </div>
+      <div>
+        <label for="scopes">OAuth Scopes</label>
+        <input id="scopes" type="text" value="user.info.basic,video.upload,video.publish" />
+        <div class="hint">Includes Login Kit + Inbox Draft + Direct Post</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+      <button class="btn" id="connectBtn" type="button">Connect with TikTok</button>
+      <button class="btn btn-secondary" id="disconnectBtn" type="button" style="display:none;">Disconnect</button>
+    </div>
+
+    <div class="profile" id="profileBox" style="display:none;">
+      <img id="profileAvatar" alt="Creator avatar" />
+      <div>
+        <div><strong id="profileName">Cooking with Clara Joy</strong></div>
+        <div class="hint" id="profileMeta" style="margin:0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Content Posting API -->
+  <div class="card">
+    <h2>2. Schedule &amp; Publish Carousel (Content Posting API)</h2>
+    <div class="row">
+      <div>
+        <label for="carouselSelect">Prepared Recipe Carousel</label>
+        <select id="carouselSelect">
+          <option value="Wk03_C01_Gingerbread_Espresso_Martini">Wk03_C01 — Gingerbread Espresso Martini (4 slides)</option>
+          <option value="Wk03_C02_Christmas_Tree_Herb_Butter_Board">Wk03_C02 — Christmas Tree Herb Butter Board (4 slides)</option>
+          <option value="Wk02_C02_Puff_Pastry_Pesto_Christmas_Tree">Wk02_C02 — Puff Pastry Pesto Christmas Tree (4 slides)</option>
+          <option value="Wk02_C01_Brie_Cheese_Bread_Wreath">Wk02_C01 — Brie Cheese Bread Wreath (4 slides)</option>
+        </select>
+      </div>
+      <div>
+        <label for="postMode">Posting Mode</label>
+        <select id="postMode">
+          <option value="DIRECT_POST">Direct Post (video.publish)</option>
+          <option value="MEDIA_UPLOAD">Send to TikTok Inbox Draft (video.upload)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="slides-preview" id="slidesPreview"></div>
+
+    <div class="field" style="margin-top:0.9rem;">
+      <label for="postTitle">Post Title</label>
+      <input id="postTitle" type="text" maxlength="90" value="Gingerbread Espresso Martini (2-Minute Holiday Cocktail)" />
+    </div>
+
+    <div class="field">
+      <label for="postCaption">Caption / Description</label>
+      <textarea id="postCaption" maxlength="2200">Cozy spiced gingerbread syrup meets rich espresso for the easiest 2-minute holiday cocktail. Save this for your Christmas table! #CookingWithClaraJoy #HolidayCocktails #EspressoMartini #ChristmasHosting</textarea>
+    </div>
+
+    <div class="row" id="directOptionsRow">
+      <div>
+        <label for="privacyLevel">Who can view this post (Creator Info)</label>
+        <select id="privacyLevel">
+          <option value="">-- Select privacy level --</option>
+          <option value="PUBLIC_TO_EVERYONE">Everyone (Public)</option>
+          <option value="MUTUAL_FOLLOW_FRIENDS">Friends (Mutual followers)</option>
+          <option value="FOLLOWER_OF_CREATOR">Followers</option>
+          <option value="SELF_ONLY">Only me (Private)</option>
+        </select>
+        <div class="hint" id="creatorInfoHint">Populated from TikTok Creator Info query once connected.</div>
+      </div>
+      <div>
+        <label>Allow users to</label>
+        <div class="checks">
+          <label class="check-item"><input type="checkbox" id="allowComment" /> Comment</label>
+          <label class="check-item"><input type="checkbox" id="allowDuet" /> Duet</label>
+          <label class="check-item"><input type="checkbox" id="allowStitch" /> Stitch</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclosure-box" id="disclosureBox">
+      <label class="check-item" style="font-weight:600;">
+        <input type="checkbox" id="discloseContent" />
+        Disclose commercial content (brand or paid partnership)
+      </label>
+      <div class="checks" id="brandOptions" style="display:none; margin-top:0.55rem; padding-left:1.35rem;">
+        <label class="check-item"><input type="checkbox" id="brandOrganic" /> Your brand</label>
+        <label class="check-item"><input type="checkbox" id="brandContent" /> Branded content</label>
+      </div>
+    </div>
+
+    <p class="hint" style="margin-bottom:0.9rem;">
+      By posting, you confirm that this content complies with TikTok's Music Usage Confirmation and Community Guidelines.
+    </p>
+
+    <button class="btn" id="publishBtn" type="button">Publish to TikTok</button>
+
+    <div class="log" id="statusLog">Ready. Connect your TikTok account above to begin.</div>
+  </div>
+
+  <footer>
+    <a href="./terms.html">Terms of Service</a> &middot;
+    <a href="./privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script>
+    const BRIDGE_URL = "http://127.0.0.1:8766";
+    const REDIRECT_URI = "https://ericmarsden-prog.github.io/clara-joy-tiktok-media/callback.html";
+    const SLIDES_BASE = "https://ericmarsden-prog.github.io/clara-joy-tiktok-media/slides";
+
+    const clientKeyEl = document.getElementById("clientKey");
+    const scopesEl = document.getElementById("scopes");
+    const connectBtn = document.getElementById("connectBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+    const profileBox = document.getElementById("profileBox");
+    const profileAvatar = document.getElementById("profileAvatar");
+    const profileName = document.getElementById("profileName");
+    const profileMeta = document.getElementById("profileMeta");
+    const carouselSelect = document.getElementById("carouselSelect");
+    const postModeEl = document.getElementById("postMode");
+    const slidesPreview = document.getElementById("slidesPreview");
+    const privacyLevelEl = document.getElementById("privacyLevel");
+    const creatorInfoHint = document.getElementById("creatorInfoHint");
+    const discloseContentEl = document.getElementById("discloseContent");
+    const brandOptionsEl = document.getElementById("brandOptions");
+    const publishBtn = document.getElementById("publishBtn");
+    const statusLog = document.getElementById("statusLog");
+    const bridgeDot = document.getElementById("bridgeDot");
+    const bridgeText = document.getElementById("bridgeText");
+
+    let sessionState = {
+      access_token: sessionStorage.getItem("cj_access_token") || "",
+      user: JSON.parse(sessionStorage.getItem("cj_user") || "null"),
+      creator_info: JSON.parse(sessionStorage.getItem("cj_creator_info") || "null"),
+    };
+
+    clientKeyEl.value = localStorage.getItem("cj_client_key") || "";
+    clientKeyEl.addEventListener("input", () => {
+      localStorage.setItem("cj_client_key", clientKeyEl.value.trim());
+    });
+
+    function log(msg) {
+      const ts = new Date().toLocaleTimeString();
+      statusLog.textContent += `\n[${ts}] ${msg}`;
+      statusLog.scrollTop = statusLog.scrollHeight;
+    }
+
+    function getSlideUrls() {
+      const slug = carouselSelect.value;
+      return [1, 2, 3, 4].map((i) => `${SLIDES_BASE}/${slug}/slide_0${i}.jpg`);
+    }
+
+    function renderSlides() {
+      slidesPreview.innerHTML = "";
+      getSlideUrls().forEach((url, idx) => {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = `Slide ${idx + 1}`;
+        slidesPreview.appendChild(img);
+      });
+    }
+
+    carouselSelect.addEventListener("change", renderSlides);
+    renderSlides();
+
+    discloseContentEl.addEventListener("change", () => {
+      brandOptionsEl.style.display = discloseContentEl.checked ? "flex" : "none";
+    });
+
+    postModeEl.addEventListener("change", () => {
+      const isDirect = postModeEl.value === "DIRECT_POST";
+      document.getElementById("directOptionsRow").style.display = isDirect ? "grid" : "none";
+      document.getElementById("disclosureBox").style.display = isDirect ? "block" : "none";
+    });
+
+    function renderSession() {
+      if (sessionState.access_token && sessionState.user) {
+        profileBox.style.display = "flex";
+        disconnectBtn.style.display = "inline-block";
+        profileName.textContent = sessionState.user.display_name || "Connected Creator";
+        profileAvatar.src = sessionState.user.avatar_url || "";
+        profileMeta.textContent = `open_id: ${sessionState.user.open_id || "verified"}`;
+        if (sessionState.creator_info && Array.isArray(sessionState.creator_info.privacy_level_options)) {
+          const opts = sessionState.creator_info.privacy_level_options;
+          privacyLevelEl.innerHTML = '<option value="">-- Select privacy level --</option>';
+          opts.forEach((opt) => {
+            const o = document.createElement("option");
+            o.value = opt;
+            o.textContent = opt;
+            privacyLevelEl.appendChild(o);
+          });
+          creatorInfoHint.textContent = `Creator Info loaded (${opts.length} privacy options available).`;
+        }
+      } else {
+        profileBox.style.display = "none";
+        disconnectBtn.style.display = "none";
+      }
+    }
+
+    async function checkBridge() {
+      try {
+        const res = await fetch(`${BRIDGE_URL}/health`);
+        if (res.ok) {
+          bridgeDot.classList.add("ok");
+          bridgeText.textContent = "Local Helper: Connected";
+          return true;
+        }
+      } catch (_) {}
+      bridgeDot.classList.remove("ok");
+      bridgeText.textContent = "Local Helper: Offline";
+      return false;
+    }
+
+    connectBtn.addEventListener("click", () => {
+      const key = clientKeyEl.value.trim();
+      if (!key) {
+        alert("Please enter your TikTok Client Key first.");
+        return;
+      }
+      localStorage.setItem("cj_client_key", key);
+      const scopes = encodeURIComponent(scopesEl.value.trim());
+      const state = "web_demo_" + Math.random().toString(36).slice(2, 10);
+      sessionStorage.setItem("cj_oauth_state", state);
+      const authUrl =
+        `https://www.tiktok.com/v2/auth/authorize/?client_key=${encodeURIComponent(key)}` +
+        `&response_type=code&scope=${scopes}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&state=${encodeURIComponent(state)}`;
+      window.location.href = authUrl;
+    });
+
+    disconnectBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("cj_access_token");
+      sessionStorage.removeItem("cj_user");
+      sessionStorage.removeItem("cj_creator_info");
+      sessionState = { access_token: "", user: null, creator_info: null };
+      renderSession();
+      log("Disconnected TikTok session.");
+    });
+
+    async function handleOAuthReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const err = params.get("error_description") || params.get("error");
+      if (err) {
+        log(`OAuth error: ${err}`);
+        return;
+      }
+      if (!code) return;
+      window.history.replaceState({}, document.title, window.location.pathname);
+      log("Received OAuth authorization code. Exchanging via local helper...");
+      try {
+        const res = await fetch(`${BRIDGE_URL}/api/exchange`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code,
+            redirect_uri: REDIRECT_URI,
+            client_key: clientKeyEl.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          log(`Token exchange failed: ${data.error || res.statusText}`);
+          return;
+        }
+        sessionState.access_token = data.access_token;
+        sessionState.user = data.user || {};
+        sessionState.creator_info = data.creator_info || null;
+        sessionStorage.setItem("cj_access_token", sessionState.access_token);
+        sessionStorage.setItem("cj_user", JSON.stringify(sessionState.user));
+        sessionStorage.setItem("cj_creator_info", JSON.stringify(sessionState.creator_info));
+        renderSession();
+        log(`Connected as ${sessionState.user.display_name || "TikTok Creator"}! Creator info loaded.`);
+      } catch (e) {
+        log(`Could not reach local helper at ${BRIDGE_URL}: ${e.message}`);
+      }
+    }
+
+    publishBtn.addEventListener("click", async () => {
+      if (!sessionState.access_token) {
+        alert("Please connect your TikTok account first.");
+        return;
+      }
+      const postMode = postModeEl.value;
+      const privacyLevel = privacyLevelEl.value;
+      if (postMode === "DIRECT_POST" && !privacyLevel) {
+        alert("Please select a Privacy Level before publishing.");
+        return;
+      }
+      publishBtn.disabled = true;
+      log(`Initializing ${postMode} for ${carouselSelect.value} (4 slides)...`);
+      try {
+        const res = await fetch(`${BRIDGE_URL}/api/publish`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            access_token: sessionState.access_token,
+            post_mode: postMode,
+            privacy_level: privacyLevel || "SELF_ONLY",
+            title: document.getElementById("postTitle").value.trim(),
+            description: document.getElementById("postCaption").value.trim(),
+            photo_images: getSlideUrls(),
+            disable_comment: !document.getElementById("allowComment").checked,
+            disable_duet: !document.getElementById("allowDuet").checked,
+            disable_stitch: !document.getElementById("allowStitch").checked,
+            brand_organic_toggle: document.getElementById("brandOrganic").checked,
+            brand_content_toggle: document.getElementById("brandContent").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          log(`Publish error: ${data.error || JSON.stringify(data)}`);
+        } else {
+          log(`SUCCESS -> publish_id=${data.publish_id} | status=${data.status}`);
+        }
+      } catch (e) {
+        log(`Request failed: ${e.message}`);
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+
+    checkBridge();
+    renderSession();
+    handleOAuthReturn();
+  </script>
 </body>
 </html>
